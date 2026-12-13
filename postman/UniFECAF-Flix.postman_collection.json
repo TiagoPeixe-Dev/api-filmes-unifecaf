@@ -1,0 +1,292 @@
+{
+  "info": {
+    "name": "UniFECAF Flix - API de Filmes",
+    "description": "Testes da API de filmes UniFECAF Flix.\n\n1. Suba a API com `npm start`.\n2. Rode cada requisição (Send) ou a coleção inteira (Run collection).\n\nCada requisição tem testes automáticos na aba **Tests**: o resultado aparece em **Test Results**.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "1 - Endpoints obrigatórios",
+      "item": [
+        {
+          "name": "Listar todos os filmes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Retorna a lista de filmes', () => {",
+                  "  pm.expect(corpo.filmes).to.be.an('array');",
+                  "  pm.expect(corpo.quantidade).to.eql(corpo.filmes.length);",
+                  "});",
+                  "pm.test('Acervo carregado do banco (16 filmes)', () => pm.expect(corpo.quantidade).to.eql(16));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filme", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filme"] },
+            "description": "Lista todo o acervo, em ordem alfabética. Esperado: 200."
+          }
+        },
+        {
+          "name": "Buscar filme pelo id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const filme = pm.response.json();",
+                  "pm.test('Retorna o filme de id 1', () => pm.expect(filme.id).to.eql(1));",
+                  "pm.test('Filme tem os campos esperados', () => {",
+                  "  pm.expect(filme).to.have.all.keys('id', 'nome', 'sinopse', 'genero', 'diretor', 'ano_lancamento', 'duracao_minutos', 'nota');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filme/1", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filme", "1"] },
+            "description": "Busca um filme pelo id. Esperado: 200."
+          }
+        },
+        {
+          "name": "Filtrar pelo nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Encontra o filme Matrix', () => {",
+                  "  pm.expect(corpo.filmes.map(f => f.nome)).to.include('Matrix');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/controle-filmes/filtro/filme?nome=matrix",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "controle-filmes", "filtro", "filme"],
+              "query": [{ "key": "nome", "value": "matrix" }]
+            },
+            "description": "Filtra pelo nome. Não diferencia maiúsculas de minúsculas. Esperado: 200."
+          }
+        },
+        {
+          "name": "Filtrar por parte do nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Encontra filmes com \"cida\" no nome', () => {",
+                  "  pm.expect(corpo.filmes.map(f => f.nome)).to.include('Cidade de Deus');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/controle-filmes/filtro/filme?nome=cida",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "controle-filmes", "filtro", "filme"],
+              "query": [{ "key": "nome", "value": "cida" }]
+            },
+            "description": "Parte do nome: \"cida\" encontra \"Cidade de Deus\" e \"O Auto da Compadecida\" (e também os filmes com \"cidade\" na sinopse). Esperado: 200."
+          }
+        },
+        {
+          "name": "Filtrar pela sinopse",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Todo filme retornado tem \"sertão\" na sinopse', () => {",
+                  "  pm.expect(corpo.quantidade).to.be.above(0);",
+                  "  corpo.filmes.forEach(f => pm.expect(f.sinopse.toLowerCase()).to.include('sertão'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/controle-filmes/filtro/filme?nome=sertão",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "controle-filmes", "filtro", "filme"],
+              "query": [{ "key": "nome", "value": "sertão" }]
+            },
+            "description": "O termo não está no nome de nenhum filme, mas está na sinopse de Bacurau e de O Auto da Compadecida. Esperado: 200."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Validações e erros",
+      "item": [
+        {
+          "name": "400 - id inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem de erro em JSON', () => pm.expect(pm.response.json().erro).to.eql('Id inválido'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filme/abc", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filme", "abc"] },
+            "description": "O id precisa ser um número inteiro positivo. Esperado: 400."
+          }
+        },
+        {
+          "name": "404 - filme inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensagem de erro em JSON', () => pm.expect(pm.response.json().erro).to.eql('Filme não encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filme/9999", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filme", "9999"] },
+            "description": "Id válido, mas não existe no banco. Esperado: 404."
+          }
+        },
+        {
+          "name": "400 - filtro sem o parâmetro nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem de erro em JSON', () => pm.expect(pm.response.json().erro).to.eql('Parâmetro obrigatório'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filtro/filme", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filtro", "filme"] },
+            "description": "O parâmetro nome é obrigatório. Esperado: 400."
+          }
+        },
+        {
+          "name": "200 - filtro sem resultados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista vazia', () => pm.expect(pm.response.json().filmes).to.be.an('array').that.is.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/controle-filmes/filtro/filme?nome=zzzz",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "controle-filmes", "filtro", "filme"],
+              "query": [{ "key": "nome", "value": "zzzz" }]
+            },
+            "description": "A busca funcionou, só não encontrou nada: 200 com lista vazia (e não 404)."
+          }
+        },
+        {
+          "name": "405 - método não permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 405 Method Not Allowed', () => pm.response.to.have.status(405));",
+                  "pm.test('Cabeçalho Allow informa os métodos aceitos', () => pm.response.to.have.header('Allow', 'GET'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/filme/1", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "filme", "1"] },
+            "description": "A API de filmes é só de leitura. Esperado: 405."
+          }
+        },
+        {
+          "name": "404 - rota inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/v1/controle-filmes/atores", "host": ["{{baseUrl}}"], "path": ["v1", "controle-filmes", "atores"] },
+            "description": "Rota que não existe na API. Esperado: 404 em JSON."
+          }
+        }
+      ]
+    }
+  ]
+}

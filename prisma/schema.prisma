@@ -1,0 +1,30 @@
+// Schema do Prisma — espelha a tabela criada pelo script sql/script-banco-filmes.sql.
+//
+// O banco é criado pelo script SQL (é ele que a entrega pede). O Prisma só lê
+// essa estrutura para gerar o Prisma Client, que o Model usa nas consultas.
+// Se a tabela mudar, rode "npx prisma db pull" para atualizar este arquivo
+// e "npx prisma generate" para atualizar o client.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Filme {
+  id              Int      @id @default(autoincrement())
+  nome            String   @db.VarChar(150)
+  sinopse         String   @db.Text
+  genero          String   @db.VarChar(60)
+  diretor         String   @db.VarChar(120)
+  ano_lancamento  Int      @db.SmallInt
+  duracao_minutos Int      @db.SmallInt
+  nota            Decimal  @default(0.0) @db.Decimal(3, 1)
+  criado_em       DateTime @default(now()) @db.Timestamp(0)
+
+  @@index([nome], map: "idx_filme_nome")
+  @@map("tbl_filme")
+}
